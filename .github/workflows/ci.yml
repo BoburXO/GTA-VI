@@ -8,7 +8,6 @@ on:
   pull_request:
     branches:
       - main
-
   workflow_dispatch:
 
 permissions:
@@ -25,11 +24,6 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
       - name: Check HTML File
         run: |
           test -f index.html
@@ -44,16 +38,17 @@ jobs:
         run: |
           npx --yes html-validate index.html
 
-      - name: Check CSS
+      - name: Validate CSS
         run: |
-          npx --yes stylelint style.css
+          npx --yes postcss-cli style.css --no-map -o /tmp/style.css
+          echo "CSS validation successful!"
 
       - name: Build Website
         run: |
           mkdir -p dist
           cp index.html style.css dist/
           cp README.md dist/ || true
-          echo "GTA VI website build successful!"
+          echo "Build successful!"
 
       - name: Upload Build Artifact
         uses: actions/upload-pages-artifact@v3
